@@ -27,8 +27,10 @@ RUN cargo build --release
 # trixie, the same release rust:1.89 builds on; bookworm's zlib/glibc carry critical CVEs.
 FROM debian:trixie-slim
 
+# perl-base: unfixed Debian CRITICAL CVEs, and the server never runs Perl.
 RUN apt-get update && \
     apt-get install -y --no-install-recommends libssl3t64 ca-certificates && \
+    apt-get purge -y --allow-remove-essential perl-base && \
     rm -rf /var/lib/apt/lists/*
 
 COPY --from=builder /app/target/release/elasticsearch-core-mcp-server /usr/local/bin/elasticsearch-core-mcp-server
