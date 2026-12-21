@@ -24,10 +24,13 @@ RUN cargo build --release
 # Aviz fork divergence: wolfi-base now requires Chainguard registry auth to
 # pull even :latest, which breaks anonymous CI/dev builds with a 403 — switched
 # to Debian, which matches the glibc toolchain the binary above is built with.
-FROM debian:bookworm-slim
+# trixie, the same release rust:1.89 builds on; bookworm's zlib/glibc carry critical CVEs.
+FROM debian:trixie-slim
 
+# perl-base: unfixed Debian CRITICAL CVEs, and the server never runs Perl.
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends libssl3 ca-certificates && \
+    apt-get install -y --no-install-recommends libssl3t64 ca-certificates && \
+    apt-get purge -y --allow-remove-essential perl-base && \
     rm -rf /var/lib/apt/lists/*
 
 COPY --from=builder /app/target/release/elasticsearch-core-mcp-server /usr/local/bin/elasticsearch-core-mcp-server
